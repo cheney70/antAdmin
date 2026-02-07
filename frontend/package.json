@@ -1,0 +1,54 @@
+{
+  "name": "ant-admin-frontend",
+  "version": "1.0.0",
+  "description": "Ant Design Pro Vue Admin System",
+  "private": true,
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "lint": "vue-cli-service lint"
+  },
+  "dependencies": {
+    "vue": "^2.6.14",
+    "vue-router": "^3.5.3",
+    "vuex": "^3.6.2",
+    "axios": "^0.27.2",
+    "ant-design-vue": "^1.7.8",
+    "@ant-design/icons-vue": "^6.1.0",
+    "js-cookie": "^3.0.1",
+    "lodash-es": "^4.17.21",
+    "nprogress": "^0.2.0",
+    "moment": "^2.29.4",
+    "viser-vue": "^2.4.8"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "^5.0.8",
+    "@vue/cli-plugin-eslint": "^5.0.8",
+    "@vue/cli-service": "^5.0.8",
+    "babel-eslint": "^10.1.0",
+    "eslint": "^7.32.0",
+    "eslint-plugin-vue": "^8.7.1",
+    "vue-template-compiler": "^2.6.14",
+    "less": "^4.1.3",
+    "less-loader": "^11.1.0"
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "node": true
+    },
+    "extends": [
+      "plugin:vue/essential",
+      "eslint:recommended"
+    ],
+    "parserOptions": {
+      "parser": "babel-eslint"
+    },
+    "rules": {}
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
