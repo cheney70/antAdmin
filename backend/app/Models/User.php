@@ -1,74 +1,43 @@
 <?php
 
-namespace Admin\Models;
+namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable implements JWTSubject
+class User extends Authenticatable
 {
-    use Notifiable;
+    use HasFactory, Notifiable;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
     protected $fillable = [
-        'username',
-        'password',
         'name',
         'email',
-        'phone',
-        'avatar',
-        'status',
-        'last_login_at',
-        'last_login_ip',
+        'password',
     ];
 
+    /**
+     * The attributes that should be hidden for arrays.
+     *
+     * @var array
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
     protected $casts = [
-        'status' => 'integer',
-        'last_login_at' => 'datetime',
+        'email_verified_at' => 'datetime',
     ];
-
-    public function getJWTIdentifier()
-    {
-        return $this->getKey();
-    }
-
-    public function getJWTCustomClaims()
-    {
-        return [];
-    }
-
-    public function roles()
-    {
-        return $this->belongsToMany(Role::class, 'role_user');
-    }
-
-    public function permissions()
-    {
-        return $this->roles->pluck('permissions')->flatten()->unique('id');
-    }
-
-    public function hasPermission($permissionCode)
-    {
-        return $this->permissions()->contains('code', $permissionCode);
-    }
-
-    public function hasRole($roleCode)
-    {
-        return $this->roles()->where('code', $roleCode)->exists();
-    }
-
-    public function operationLogs()
-    {
-        return $this->hasMany(OperationLog::class);
-    }
-
-    public function scopeActive($query)
-    {
-        return $query->where('status', 1);
-    }
 }

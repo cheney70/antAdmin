@@ -1,32 +1,39 @@
 import request from '@/utils/request'
 
-export function getPermissionList(params) {
+export function getList(params) {
   return request({
-    url: '/permissions',
+    url: '/system/permissions',
     method: 'get',
     params
   })
 }
 
-export function createPermission(data) {
+export function getDetail(id) {
   return request({
-    url: '/permissions',
+    url: `/system/permissions/${id}`,
+    method: 'get'
+  })
+}
+
+export function create(data) {
+  return request({
+    url: '/system/permissions',
     method: 'post',
     data
   })
 }
 
-export function updatePermission(id, data) {
+export function update(id, data) {
   return request({
-    url: `/permissions/${id}`,
+    url: `/system/permissions/${id}`,
     method: 'put',
     data
   })
 }
 
-export function deletePermission(id) {
+export function remove(id) {
   return request({
-    url: `/permissions/${id}`,
+    url: `/system/permissions/${id}`,
     method: 'delete'
   })
 }

@@ -1,39 +1,53 @@
 import request from '@/utils/request'
 
-export function getMenuList(params) {
+export function getList(params) {
   return request({
-    url: '/menus',
+    url: '/system/menus',
     method: 'get',
     params
   })
 }
 
-export function createMenu(data) {
+export function getDetail(id) {
   return request({
-    url: '/menus',
+    url: `/system/menus/${id}`,
+    method: 'get'
+  })
+}
+
+export function create(data) {
+  return request({
+    url: '/system/menus',
     method: 'post',
     data
   })
 }
 
-export function updateMenu(id, data) {
+export function update(id, data) {
   return request({
-    url: `/menus/${id}`,
+    url: `/system/menus/${id}`,
     method: 'put',
     data
   })
 }
 
-export function deleteMenu(id) {
+export function remove(id) {
   return request({
-    url: `/menus/${id}`,
+    url: `/system/menus/${id}`,
     method: 'delete'
+  })
+}
+
+export function getTree() {
+  return request({
+    url: '/system/menus/tree',
+    method: 'get'
   })
 }
 
 export function getUserMenus() {
   return request({
-    url: '/user-menus',
+    url: '/system/menus/user',
     method: 'get'
   })
 }

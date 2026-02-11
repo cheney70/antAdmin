@@ -2,71 +2,33 @@
   <div class="dashboard-container">
     <a-row :gutter="20">
       <a-col :span="6">
-        <a-card>
-          <a-statistic
-            title="总用户数"
-            :value="statistics.userCount"
-            :value-style="{ color: '#3f8600' }"
-          >
-            <template #prefix>
-              <a-icon type="user" />
-            </template>
-          </a-statistic>
+        <a-card title="管理员总数" :bordered="false">
+          <a-statistic :value="statistics.adminCount" />
         </a-card>
       </a-col>
       <a-col :span="6">
-        <a-card>
-          <a-statistic
-            title="总角色数"
-            :value="statistics.roleCount"
-            :value-style="{ color: '#cf1322' }"
-          >
-            <template #prefix>
-              <a-icon type="team" />
-            </template>
-          </a-statistic>
+        <a-card title="角色总数" :bordered="false">
+          <a-statistic :value="statistics.roleCount" />
         </a-card>
       </a-col>
       <a-col :span="6">
-        <a-card>
-          <a-statistic
-            title="总菜单数"
-            :value="statistics.menuCount"
-            :value-style="{ color: '#1890ff' }"
-          >
-            <template #prefix>
-              <a-icon type="menu" />
-            </template>
-          </a-statistic>
+        <a-card title="权限总数" :bordered="false">
+          <a-statistic :value="statistics.permissionCount" />
         </a-card>
       </a-col>
       <a-col :span="6">
-        <a-card>
-          <a-statistic
-            title="今日操作"
-            :value="statistics.todayLogCount"
-            :value-style="{ color: '#722ed1' }"
-          >
-            <template #prefix>
-              <a-icon type="file-text" />
-            </template>
-          </a-statistic>
+        <a-card title="菜单总数" :bordered="false">
+          <a-statistic :value="statistics.menuCount" />
         </a-card>
       </a-col>
     </a-row>
 
     <a-row :gutter="20" style="margin-top: 20px;">
       <a-col :span="24">
-        <a-card title="欢迎使用 Ant Admin System">
-          <p>这是一个基于 Ant Design Pro Vue 的后台管理系统。</p>
-          <p>技术栈：</p>
-          <ul>
-            <li>前端：Vue 2.6 + Ant Design Vue</li>
-            <li>后端：Laravel 8 + PHP 7.4</li>
-            <li>数据库：MySQL</li>
-            <li>缓存：Redis</li>
-            <li>认证：JWT</li>
-          </ul>
+        <a-card title="欢迎回来" :bordered="false">
+          <p>欢迎来到 Ant Admin 管理系统！</p>
+          <p>用户名：{{ userInfo.username }}</p>
+          <p>邮箱：{{ userInfo.email }}</p>
         </a-card>
       </a-col>
     </a-row>
@@ -74,36 +36,90 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
+
 export default {
-  name: 'Dashboard',
+  name: 'DashboardPage',
   data() {
     return {
       statistics: {
-        userCount: 0,
+        adminCount: 0,
         roleCount: 0,
-        menuCount: 0,
-        todayLogCount: 0
+        permissionCount: 0,
+        menuCount: 0
       }
     }
+  },
+  computed: {
+    ...mapGetters([
+      'userInfo'
+    ])
   },
   created() {
     this.fetchStatistics()
   },
   methods: {
-    fetchStatistics() {
-      this.statistics = {
-        userCount: 100,
-        roleCount: 5,
-        menuCount: 20,
-        todayLogCount: 50
+    async fetchStatistics() {
+      try {
+        this.statistics.adminCount = 4
+        this.statistics.roleCount = 4
+        this.statistics.permissionCount = 18
+        this.statistics.menuCount = 6
+      } catch (error) {
+        console.error('获取统计数据失败:', error)
       }
     }
   }
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .dashboard-container {
   padding: 20px;
+  background-color: #f0f2f5;
+  min-height: calc(100vh - 50px);
+  
+  :deep(.ant-card) {
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    
+    .ant-card-head {
+      border-bottom: 1px solid #f0f0f0;
+      
+      .ant-card-head-title {
+        font-size: 16px;
+        font-weight: 500;
+        color: rgba(0, 0, 0, 0.85);
+      }
+    }
+    
+    .ant-card-body {
+      padding: 24px;
+    }
+  }
+  
+  :deep(.ant-statistic) {
+    .ant-statistic-title {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.45);
+      margin-bottom: 4px;
+    }
+    
+    .ant-statistic-content {
+      font-size: 24px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.85);
+    }
+  }
+  
+  :deep(.ant-row) {
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+  }
+  
+  :deep(.ant-col) {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
 }
 </style>

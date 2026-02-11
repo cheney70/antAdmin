@@ -5,122 +5,165 @@
       :model="loginForm"
       :rules="loginRules"
       class="login-form"
-      autocomplete="on"
-      label-position="left"
+      autocomplete="off"
     >
       <div class="title-container">
-        <h3 class="title">Ant Admin System</h3>
+        <h3 class="title">Ant Admin 管理系统</h3>
       </div>
 
-      <a-form-item prop="username">
+      <a-alert
+        v-if="isLoginError"
+        type="error"
+        show-icon
+        style="margin-bottom: 24px;"
+        :message="errorMessage"
+      />
+
+      <a-form-item name="username">
         <a-input
-          v-model="loginForm.username"
-          placeholder="请输入用户名"
-          name="username"
+          v-model:value="loginForm.username"
+          size="large"
           type="text"
-          tabindex="1"
-          autocomplete="on"
-          size="large"
+          placeholder="请输入用户名"
         >
-          <a-icon slot="prefix" type="user" style="color: rgba(0, 0, 0, 0.25)" />
+          <template #prefix>
+            <UserOutlined :style="{ color: 'rgba(0,0,0,.25)' }" />
+          </template>
         </a-input>
       </a-form-item>
 
-      <a-form-item prop="password">
-        <a-input
-          v-model="loginForm.password"
-          :type="passwordType"
+      <a-form-item name="password">
+        <a-input-password
+          v-model:value="loginForm.password"
+          size="large"
           placeholder="请输入密码"
-          name="password"
-          tabindex="2"
-          autocomplete="on"
-          size="large"
-          @keyup.enter.native="handleLogin"
+          @keyup.enter="handleLogin"
         >
-          <a-icon slot="prefix" type="lock" style="color: rgba(0, 0, 0, 0.25)" />
-        </a-input>
+          <template #prefix>
+            <LockOutlined :style="{ color: 'rgba(0,0,0,.25)' }" />
+          </template>
+        </a-input-password>
       </a-form-item>
 
-      <a-button
-        :loading="loading"
-        type="primary"
-        style="width:100%;margin-bottom:30px;"
-        size="large"
-        @click.native.prevent="handleLogin"
-      >
-        登录
-      </a-button>
+      <a-form-item>
+        <a-button
+          :loading="loading"
+          type="primary"
+          html-type="submit"
+          size="large"
+          block
+          @click="handleLogin"
+        >
+          登录
+        </a-button>
+      </a-form-item>
     </a-form>
   </div>
 </template>
 
 <script>
-import { login } from '@/api/user'
+import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
+import { message } from 'ant-design-vue'
 
 export default {
-  name: 'Login',
+  name: 'LoginPage',
+  components: {
+    UserOutlined,
+    LockOutlined
+  },
   data() {
-    const validateUsername = (rule, value, callback) => {
-      if (!value) {
-        callback(new Error('请输入用户名'))
-      } else {
-        callback()
-      }
-    }
-    const validatePassword = (rule, value, callback) => {
-      if (value.length < 6) {
-        callback(new Error('密码不能少于6位'))
-      } else {
-        callback()
-      }
-    }
     return {
       loginForm: {
-        username: 'admin',
-        password: '123456'
+        username: '',
+        password: ''
       },
       loginRules: {
-        username: [{ required: true, trigger: 'blur', validator: validateUsername }],
-        password: [{ required: true, trigger: 'blur', validator: validatePassword }]
+        username: [
+          { required: true, message: '请输入用户名', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' }
+        ]
       },
-      passwordType: 'password',
       loading: false,
-      redirect: undefined
+      isLoginError: false,
+      errorMessage: '',
+      redirect: undefined,
+      otherQuery: {}
     }
   },
   watch: {
     $route: {
       handler: function(route) {
         this.redirect = route.query && route.query.redirect
+        this.otherQuery = this.getOtherQuery(route.query)
       },
       immediate: true
     }
   },
   methods: {
-    handleLogin() {
-      this.$refs.loginForm.validate(valid => {
-        if (valid) {
-          this.loading = true
-          this.$store.dispatch('user/login', this.loginForm).then(() => {
-            this.$router.push({ path: this.redirect || '/' })
-            this.loading = false
-          }).catch(() => {
+    handleLogin(e) {
+      if (e) {
+        e.preventDefault()
+      }
+      
+      this.isLoginError = false
+      this.loading = true
+
+      this.$refs.loginForm.validate().then(() => {
+        this.$store.dispatch('user/login', this.loginForm)
+          .then(() => {
+            this.$router.push({ path: this.redirect || '/', query: this.otherQuery })
             this.loading = false
           })
-        } else {
-          return false
-        }
+          .catch(err => {
+            this.requestFailed(err)
+            this.loading = false
+          })
+      }).catch(err => {
+        console.error('Validation error:', err)
+        this.loading = false
+        setTimeout(() => {
+          this.loading = false
+        }, 600)
       })
+    },
+    requestFailed(err) {
+      this.isLoginError = true
+      this.errorMessage = err.message || '登录失败，请检查用户名和密码'
+      message.error(this.errorMessage)
+    },
+    loginSuccess() {
+      this.$router.push({ path: this.redirect || '/', query: this.otherQuery })
+    },
+    getOtherQuery(query) {
+      return Object.keys(query).reduce((acc, cur) => {
+        if (cur !== 'redirect') {
+          acc[cur] = query[cur]
+        }
+        return acc
+      }, {})
     }
   }
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
+$bg: #283443;
+$light_gray: #fff;
+$cursor: #fff;
+
+@supports (backdrop-filter: blur(10px)) {
+  .login-container {
+    background: rgba($bg, 0.8);
+    backdrop-filter: blur(10px);
+  }
+}
+
 .login-container {
   min-height: 100%;
   width: 100%;
-  background-color: #2d3a4b;
+  background-color: $bg;
   overflow: hidden;
   display: flex;
   justify-content: center;
@@ -129,17 +172,19 @@ export default {
   .login-form {
     width: 520px;
     max-width: 100%;
-    padding: 40px 35px;
-    background: #fff;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 8px;
+    backdrop-filter: blur(10px);
   }
 
   .title-container {
     position: relative;
+    margin-bottom: 40px;
 
     .title {
       font-size: 26px;
-      color: #333;
+      color: $light_gray;
       margin: 0px auto 40px auto;
       text-align: center;
       font-weight: bold;

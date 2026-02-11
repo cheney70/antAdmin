@@ -1,29 +1,17 @@
-import { login, logout, getInfo } from '@/api/user'
+import { login, logout, getInfo, updateProfile, changePassword } from '@/api/auth'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const state = {
   token: getToken(),
-  name: '',
-  avatar: '',
-  roles: [],
-  permissions: []
+  userInfo: null
 }
 
 const mutations = {
   SET_TOKEN: (state, token) => {
     state.token = token
   },
-  SET_NAME: (state, name) => {
-    state.name = name
-  },
-  SET_AVATAR: (state, avatar) => {
-    state.avatar = avatar
-  },
-  SET_ROLES: (state, roles) => {
-    state.roles = roles
-  },
-  SET_PERMISSIONS: (state, permissions) => {
-    state.permissions = permissions
+  SET_USER_INFO: (state, userInfo) => {
+    state.userInfo = userInfo
   }
 }
 
@@ -31,56 +19,88 @@ const actions = {
   login({ commit }, userInfo) {
     const { username, password } = userInfo
     return new Promise((resolve, reject) => {
-      login({ username: username.trim(), password: password }).then(response => {
-        const { access_token } = response
-        commit('SET_TOKEN', access_token)
-        setToken(access_token)
-        resolve()
-      }).catch(error => {
-        reject(error)
-      })
+      login({ username: username.trim(), password: password })
+        .then(response => {
+          const { access_token } = response
+          commit('SET_TOKEN', access_token)
+          setToken(access_token)
+          resolve()
+        })
+        .catch(error => {
+          console.error('Login API error:', error)
+          reject(error)
+        })
     })
   },
 
-  getInfo({ commit, state }) {
+  getInfo({ commit }) {
     return new Promise((resolve, reject) => {
-      getInfo(state.token).then(response => {
-        const { data } = response
-
-        if (!data) {
-          reject('验证失败，请重新登录。')
-        }
-
-        const { name, avatar, roles } = data
-
-        commit('SET_NAME', name)
-        commit('SET_AVATAR', avatar)
-        commit('SET_ROLES', roles)
-        resolve(data)
-      }).catch(error => {
-        reject(error)
-      })
+      getInfo()
+        .then(response => {
+          const user = response.user || response
+          
+          if (!user) {
+            console.error('User is null or undefined')
+            reject('获取用户信息失败，请重新登录')
+          }
+          commit('SET_USER_INFO', user)
+          resolve(user)
+        })
+        .catch(error => {
+          console.error('getInfo API error:', error)
+          reject(error)
+        })
     })
   },
 
-  logout({ commit, state, dispatch }) {
+  logout({ commit, dispatch }) {
     return new Promise((resolve, reject) => {
-      logout(state.token).then(() => {
-        commit('SET_TOKEN', '')
-        commit('SET_ROLES', [])
-        removeToken()
-        resolve()
-      }).catch(error => {
-        reject(error)
-      })
+      logout()
+        .then(() => {
+          commit('SET_TOKEN', '')
+          commit('SET_USER_INFO', null)
+          removeToken()
+          dispatch('permission/clearMenus', null, { root: true })
+          resolve()
+        })
+        .catch(error => {
+          reject(error)
+        })
     })
   },
 
-  resetToken({ commit }) {
+  updateProfile({ commit }, data) {
+    return new Promise((resolve, reject) => {
+      updateProfile(data)
+        .then(response => {
+          const user = response.user || response
+          commit('SET_USER_INFO', user)
+          resolve(user)
+        })
+        .catch(error => {
+          reject(error)
+        })
+    })
+  },
+
+  changePassword(data) {
+    return new Promise((resolve, reject) => {
+      changePassword(data)
+        .then(() => {
+          resolve()
+        })
+        .catch(error => {
+          reject(error)
+        })
+    })
+  },
+
+  resetToken({ commit, dispatch }) {
     return new Promise(resolve => {
       commit('SET_TOKEN', '')
-      commit('SET_ROLES', [])
+      commit('SET_USER_INFO', null)
       removeToken()
+      dispatch('permission/clearMenus', null, { root: true })
       resolve()
     })
   }

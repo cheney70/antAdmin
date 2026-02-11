@@ -1,17 +1,20 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import store from './store'
 import Antd from 'ant-design-vue'
 import 'ant-design-vue/dist/antd.css'
-import './styles/global.less'
-import '@/permission'
+import * as icons from '@ant-design/icons-vue'
+import '@/styles/index.scss'
 
-Vue.config.productionTip = false
-Vue.use(Antd)
+const app = createApp(App)
 
-new Vue({
-  router,
-  store,
-  render: h => h(App)
-}).$mount('#app')
+app.use(store)
+app.use(router)
+app.use(Antd)
+
+Object.keys(icons).forEach(key => {
+  app.component(key, icons[key])
+})
+
+app.mount('#app')
