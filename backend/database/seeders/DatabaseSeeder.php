@@ -1,6 +1,6 @@
 <?php
 
-namespace Cheney\AdminSystem\Database\Seeders;
+namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +11,7 @@ use Cheney\AdminSystem\Database\Seeders\PermissionSeeder;
 use Cheney\AdminSystem\Database\Seeders\RoleAdminSeeder;
 use Cheney\AdminSystem\Database\Seeders\PermissionRoleSeeder;
 
-class AdminSystemDatabaseSeeder extends Seeder
+class DatabaseSeeder extends Seeder
 {
     public function run()
     {
